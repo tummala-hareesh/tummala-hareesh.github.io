@@ -1,0 +1,52 @@
+# Builds the site from the owner's public profile data and deploys it to GitHub Pages.
+# Daily so new stats show within 24 h; on push; and by hand.
+name: pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fetch profile data
+        run: |
+          set -euo pipefail
+          raw="https://raw.githubusercontent.com/${OWNER}/${OWNER}/main/"
+          mkdir -p public/data public/tiles
+          curl -fsSL --retry 3 "${raw}data/profile.json" -o public/data/profile.json
+          jq -r '.projects[].tiles[]' public/data/profile.json | while read -r t; do
+            [[ "$t" =~ ^tiles/[a-z0-9-]+\.svg$ ]] || { echo "unexpected tile path: $t"; exit 1; }
+            curl -fsSL --retry 3 "${raw}${t}" -o "public/${t}"
+          done
+      - run: npm test
+      - run: SKIP_SYNC=1 npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

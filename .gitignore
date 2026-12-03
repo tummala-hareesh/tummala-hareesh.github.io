@@ -1,0 +1,6 @@
+node_modules
+dist
+# synced from the profile repo at build time (scripts/sync-data.mjs)
+public/data
+public/tiles
+*.tsbuildinfo
