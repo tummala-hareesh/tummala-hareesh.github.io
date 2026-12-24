@@ -6,11 +6,12 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// Little Learners was renamed Little Wonderhands (2026-12-21): send any old /little-learners/ page to its new address.
+// Little Learners was renamed Little Wonderhands (2026-12-21), now on Vercel (2026-12-23): send any old
+// /little-learners/ page to the same page there.
 (function () {
   var p = location.pathname, old = "/little-learners";
   if (p === old || p.indexOf(old + "/") === 0) {
-    location.replace("/little-wonderhands" + p.slice(old.length) + location.search + location.hash);
+    location.replace("https://little-wonderhands.vercel.app" + p.slice(old.length) + location.search + location.hash);
   }
 })();
 </script>
